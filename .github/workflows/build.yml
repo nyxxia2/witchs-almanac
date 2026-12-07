@@ -24,7 +24,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Build the APK
+        env:
+          ALMANAC_KEYSTORE_BASE64: ${{ secrets.ALMANAC_KEYSTORE_BASE64 }}
+          ALMANAC_STORE_PASSWORD: ${{ secrets.ALMANAC_STORE_PASSWORD }}
+          ALMANAC_KEY_PASSWORD: ${{ secrets.ALMANAC_KEY_PASSWORD }}
         run: |
+          echo "$ALMANAC_KEYSTORE_BASE64" | base64 -d > app/almanac.keystore
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon --stacktrace
           cp app/build/outputs/apk/release/app-release.apk WitchsAlmanac.apk

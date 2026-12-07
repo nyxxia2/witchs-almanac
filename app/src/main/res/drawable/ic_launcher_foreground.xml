@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Crescent moon with a gold diamond, inside the 72dp safe zone of a 108dp adaptive icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF4A4385"
+        android:strokeWidth="1.2"
+        android:pathData="M54,22 A32,32 0 1,1 53.99,22 Z" />
+    <path
+        android:fillColor="#FFEBE3F5"
+        android:pathData="M60,30 A24,24 0 1,0 78,62 A19,19 0 1,1 60,30 Z" />
+    <path
+        android:fillColor="#FFE0B85C"
+        android:pathData="M54,14 L57,19 L54,24 L51,19 Z" />
+</vector>

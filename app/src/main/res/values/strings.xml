@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Witch’s Almanac</string>
+    <string name="widget_name">Moon tonight</string>
+    <string name="widget_description">Tonight’s moon on the wheel of the lunar month, with its sign, ruling planet and the next full moon.</string>
+    <string name="widget_loading">Reading the sky…</string>
+    <string name="translucent">See-through background</string>
+    <string name="save">Save</string>
+    <string name="how_to">The widget redraws itself every half hour and just after midnight. Tap it to open the Almanac. South of the equator it follows the location you choose in the app.</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Grimoire Noir (night) -->
+    <color name="bg">#FF0B0C22</color>
+    <color name="panel">#FF13132F</color>
+    <color name="line">#FF2D2A5C</color>
+    <color name="line_2">#FF4A4385</color>
+    <color name="ink">#FFECE4F6</color>
+    <color name="ink_strong">#FFF7F2FF</color>
+    <color name="dim">#FFA99FC6</color>
+    <color name="violet">#FFB79CFF</color>
+    <color name="on_violet">#FF120F2A</color>
+    <color name="launcher_bg">#FF0B0C22</color>
+</resources>

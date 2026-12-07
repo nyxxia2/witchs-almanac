@@ -1,0 +1,1125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" id="themeColor" content="#0a0b20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Almanac">
+<title>Witch's Almanac</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="fonts/GrenzeGotisch.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/CrimsonPro.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Fonts are bundled with the app (SIL Open Font License, see fonts/) so it works offline. */
+@font-face{font-family:"Grenze Gotisch";src:url(fonts/GrenzeGotisch.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Crimson Pro";src:url(fonts/CrimsonPro.woff2) format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Crimson Pro";src:url(fonts/CrimsonPro-Italic.woff2) format("woff2");font-weight:200 900;font-style:italic;font-display:swap}
+/* =========================================================
+   Witch's Almanac — "Grimoire Noir"
+   Phone first (390px), grows to tablet and desktop.
+   Colour meanings (used everywhere):
+     --wax   waxing / attraction      --wane   waning / banishing / curses
+     --full  full moon                --dark-moon  new & dark moon
+     --sabbat sabbats                 --warn   eclipses / retrograde / stations
+     --spell  your planned spells
+   ========================================================= */
+:root{
+  color-scheme:dark;
+  --bg:#0b0c22; --bg-2:#07081a; --bg-top:#1c1a44;
+  --panel:#13132f; --panel-2:#1d1b44; --sheet:#11112c; --input:#0a0b20; --nav:#0a0b20;
+  --line:#2d2a5c; --line-soft:#1f1e46; --line-2:#4a4385;
+  --ink:#ece4f6; --ink-strong:#f7f2ff; --dim:#a99fc6;
+  --violet:#b79cff; --violet-ink:#c9b6ff; --on-violet:#120f2a;
+  --moon-dark:#1d1d45; --moon-edge:#34316a; --moon-lit:#ebe3f5; --moon-lit-2:#c9bde6; --maria:#a99cc9;
+  --full:#f2e6c4; --full-edge:transparent; --dark-moon:#9a86e0; --sabbat:#e0b85c;
+  --warn:#ff9a52; --wax:#9fd9b9; --wane:#ef7d96; --spell:#7fd3ea;
+  --scrim:rgba(3,3,14,.62); --halo:rgba(183,156,255,.22); --shadow:rgba(0,0,0,.55);
+  --f-display:"Grenze Gotisch","UnifrakturMaguntia",Georgia,serif;
+  --f-body:"Crimson Pro","Iowan Old Style",Georgia,serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --tabbar-h:66px;
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    color-scheme:light;
+    --bg:#efe7d6; --bg-2:#e5dac3; --bg-top:#f8f2e4;
+    --panel:#f7f1e4; --panel-2:#e9def0; --sheet:#f7f1e4; --input:#fbf8f0; --nav:#ebe2cf;
+    --line:#cfc1a6; --line-soft:#ddd2bb; --line-2:#9585bd;
+    --ink:#231a3a; --ink-strong:#140e29; --dim:#5b5075;
+    --violet:#5b3fb0; --violet-ink:#4a2f99; --on-violet:#ffffff;
+    --moon-dark:#3b3566; --moon-edge:#2a2550; --moon-lit:#fdfaf2; --moon-lit-2:#e6dcc6; --maria:#9c90b8;
+    --full:#f6e7b3; --full-edge:#8f7a3c; --dark-moon:#5b46b0; --sabbat:#94660a;
+    --warn:#c0520c; --wax:#2b7655; --wane:#ad3557; --spell:#137b95;
+    --scrim:rgba(30,20,50,.38); --halo:rgba(91,63,176,.16); --shadow:rgba(40,25,70,.22);
+  }
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#efe7d6; --bg-2:#e5dac3; --bg-top:#f8f2e4;
+  --panel:#f7f1e4; --panel-2:#e9def0; --sheet:#f7f1e4; --input:#fbf8f0; --nav:#ebe2cf;
+  --line:#cfc1a6; --line-soft:#ddd2bb; --line-2:#9585bd;
+  --ink:#231a3a; --ink-strong:#140e29; --dim:#5b5075;
+  --violet:#5b3fb0; --violet-ink:#4a2f99; --on-violet:#ffffff;
+  --moon-dark:#3b3566; --moon-edge:#2a2550; --moon-lit:#fdfaf2; --moon-lit-2:#e6dcc6; --maria:#9c90b8;
+  --full:#f6e7b3; --full-edge:#8f7a3c; --dark-moon:#5b46b0; --sabbat:#94660a;
+  --warn:#c0520c; --wax:#2b7655; --wane:#ad3557; --spell:#137b95;
+  --scrim:rgba(30,20,50,.38); --halo:rgba(91,63,176,.16); --shadow:rgba(40,25,70,.22);
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html.locked body{overflow:hidden}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(130% 55% at 50% -8%,var(--bg-top) 0%,transparent 72%),linear-gradient(180deg,transparent 40%,var(--bg-2))}
+h1,h2,h3,h4,p{margin:0}
+h1,h2{font-family:var(--f-display);font-weight:500;line-height:1.05;color:var(--ink-strong);text-wrap:balance}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--violet-ink)}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+[hidden]{display:none!important}
+.sc{font-variant:small-caps;text-transform:lowercase;letter-spacing:.12em}
+.num{font-variant-numeric:lining-nums tabular-nums}
+.dim{color:var(--dim)}
+.note{font-size:15px;color:var(--dim)}
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.m-dark{fill:var(--moon-dark);stroke:var(--moon-edge);stroke-width:1.5}
+.m-lit{fill:var(--moon-lit)}
+.c-wax{color:var(--wax)} .c-wane{color:var(--wane)} .c-full{color:var(--full)} .c-dark{color:var(--dark-moon)} .c-sabbat{color:var(--sabbat)} .c-warn{color:var(--warn)} .c-spell{color:var(--spell)}
+:root[data-theme="light"] .c-full{color:#7d6a2e}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .c-full{color:#7d6a2e}}
+
+/* ---------- Buttons ---------- */
+.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;border-radius:22px;border:1px solid var(--line-2);background:transparent;color:var(--ink);font-size:17px;text-decoration:none}
+.btn:hover{border-color:var(--violet)}
+.btn.primary{background:var(--violet);border-color:var(--violet);color:var(--on-violet);font-weight:600}
+.btn.danger{border-color:var(--wane);color:var(--wane)}
+.btn.sc{font-size:17px}
+.iconbtn{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--violet-ink);border-radius:22px;font-size:26px;line-height:1}
+.iconbtn:hover{background:var(--panel-2)}
+.linkbtn{background:none;border:0;padding:0;color:var(--violet-ink);text-decoration:underline;text-underline-offset:3px;font-weight:600;min-height:32px}
+
+/* ---------- Navigation ---------- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
+  padding:6px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  background:color-mix(in srgb,var(--nav) 94%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.brand{display:none}
+.tab{min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;color:var(--dim);text-decoration:none;font-size:15px}
+.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-current="page"]{color:var(--ink-strong)}
+.tab[aria-current="page"] svg{stroke:var(--violet);fill:color-mix(in srgb,var(--violet) 22%,transparent)}
+
+main{max-width:1200px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(var(--tabbar-h) + 28px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.view{animation:viewIn .28s var(--ease)}
+@keyframes viewIn{from{opacity:0}to{opacity:1}}
+
+/* ---------- Shared pieces ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0;outline:1px solid var(--line-soft);outline-offset:-6px}
+.eyebrow{font-size:15px;color:var(--dim)}
+.sec-title{font-size:16px;font-weight:600;color:var(--violet-ink)}
+.rule{height:1px;background:var(--line);border:0;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:15px;padding:2px 10px;border:1px solid var(--line-2);border-radius:3px;white-space:nowrap}
+.chip.full{border-color:var(--full);color:var(--full)}
+.chip.warn{border-color:var(--warn);color:var(--warn)}
+.chip.sabbat{border-color:var(--sabbat);color:var(--sabbat)}
+.chip.spell{border-color:var(--spell);color:var(--spell)}
+:root[data-theme="light"] .chip.full{color:#7d6a2e;border-color:#b59a4a}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .chip.full{color:#7d6a2e;border-color:#b59a4a}}
+.pips{display:inline-flex;gap:3px;align-items:center;--pc:var(--wax)}
+.pips.wane{--pc:var(--wane)}
+.pip{width:7px;height:14px;border-radius:7px 7px 2px 2px;background:var(--line)}
+.pip.on{background:var(--pc);box-shadow:0 0 6px color-mix(in srgb,var(--pc) 55%,transparent)}
+ul.list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+ul.list li::marker{color:var(--violet)}
+.corr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:16px}
+.corr dt{color:var(--dim);font-variant:small-caps;text-transform:lowercase;letter-spacing:.08em}
+.corr dd{margin:0}
+
+/* markers (calendar) */
+.mk{display:inline-block;flex:none}
+.mk-full{width:8px;height:8px;border-radius:50%;background:var(--full);box-shadow:0 0 0 1px var(--full-edge)}
+.mk-new{width:8px;height:8px;border-radius:50%;background:var(--dark-moon)}
+.mk-dark{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--dark-moon)}
+.mk-sabbat{width:7px;height:7px;transform:rotate(45deg);background:var(--sabbat)}
+.mk-warn{width:0;height:0;border-left:4.5px solid transparent;border-right:4.5px solid transparent;border-bottom:8px solid var(--warn)}
+.mk-spell{width:10px;height:10px;background:var(--spell);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.mk-rx{width:14px;height:2px;border-radius:1px;background:var(--warn)}
+
+/* ---------- Tonight ---------- */
+.tonight{display:flex;flex-direction:column;gap:16px;max-width:560px;margin:0 auto}
+.tn-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tn-date{font-size:16px;color:var(--dim)}
+.pill{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;background:transparent;border:1px solid var(--line-2);border-radius:22px;color:var(--ink);font-size:16px;max-width:55%;min-width:0}
+.pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
+.tn-moon{display:block;margin:-4px auto 0;padding:0;background:none;border:0;border-radius:50%;width:min(78vw,310px);aspect-ratio:1}
+.tn-moon svg{display:block;width:100%;height:100%}
+.tn-moon .ring-moon .m-dark{stroke-width:5}
+.tn-moon .ring-moon.near .m-dark{stroke:var(--sabbat)}
+.wheel-track{fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:1 5}
+.wheel-ring{fill:none;stroke:var(--line);stroke-width:.8}
+.wheel-inner{fill:none;stroke:var(--line-2);stroke-width:1}
+.wheel-arc{fill:none;stroke-width:2;stroke-linecap:round}
+.wheel-arc.wax{stroke:var(--wax)} .wheel-arc.wane{stroke:var(--wane)}
+.wheel-pointer{fill:var(--sabbat)}
+.wheel-star{fill:var(--dim)}
+.tn-head{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;margin-top:-6px}
+.tn-eyebrow{font-size:15px}
+.tn-phase{font-size:clamp(40px,11.5vw,58px)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line)}
+.stat{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px;text-align:center;min-width:0}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat b{font-size:21px;font-weight:600;line-height:1.25}
+.stat span{font-size:15px;color:var(--dim);letter-spacing:.06em;white-space:nowrap}
+.tn-power{font-style:italic;font-size:19px;line-height:1.4;text-align:center;text-wrap:balance}
+.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.count{border:3px double var(--line-2);border-radius:4px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;background:color-mix(in srgb,var(--panel) 60%,transparent)}
+.count .lbl{font-size:15px}
+.count .n{font-family:var(--f-display);font-size:38px;line-height:1.05;color:var(--ink-strong)}
+.count .n.word{font-size:26px;line-height:1.5}
+.count .sub{font-size:15px;color:var(--dim);line-height:1.25}
+.count .what{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.rows{margin:0;border-top:1px solid var(--line)}
+.rows>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 2px;border-bottom:1px dotted var(--line-2)}
+.rows dt{font-size:16px;color:var(--dim)}
+.rows dd{margin:0;text-align:right}
+.tn-cta{align-self:center}
+
+/* ---------- Calendar ---------- */
+.cal-layout{display:grid;gap:24px}
+.cal-head{display:flex;align-items:center;gap:2px;margin-bottom:8px}
+.cal-head h1{flex:1;min-width:0;text-align:center;font-size:clamp(22px,6.6vw,34px);white-space:nowrap}
+.today-btn{margin-left:4px;color:var(--sabbat);font-size:17px;padding:0 14px}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow div{display:flex;flex-direction:column;align-items:center;line-height:1.15;padding-bottom:6px}
+.dow span{font-size:14px;color:var(--dim)}
+.dow small{font-size:14px;color:var(--violet-ink)}
+.cell{position:relative;min-width:0;min-height:62px;padding:4px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:1px;background:var(--panel);border:1px solid var(--line-soft);border-radius:5px;color:var(--ink);text-align:left;transition:background-color .15s,border-color .15s}
+.cell:hover{border-color:var(--line-2)}
+.cell .c-top{display:flex;justify-content:space-between;align-items:baseline;width:100%;padding:0 2px}
+.c-num{font-size:15px;font-weight:600}
+.c-sign{font-size:12px;color:var(--dim)}
+.cell svg{width:20px;height:20px;flex:none}
+.c-marks{display:flex;gap:3px;align-items:center;justify-content:center;height:10px}
+.c-tags{display:none}
+.c-rx{position:absolute;left:8px;right:8px;bottom:2px;height:2px;border-radius:1px;background:var(--warn);opacity:.85}
+.cell.out{opacity:.42}
+.cell.today{border-color:var(--violet)}
+.cell.today .c-num{color:var(--violet-ink)}
+.cell[aria-pressed="true"]{background:var(--panel-2);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:15px;color:var(--dim)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* Day reading: bottom sheet on phone, side panel on wide screens */
+.scrim{position:fixed;inset:0;z-index:35;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .3s var(--ease)}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0 auto;max-width:640px;
+  max-height:calc(100dvh - max(44px,env(safe-area-inset-top) + 20px));
+  display:flex;flex-direction:column;background:var(--sheet);border:1px solid var(--line-2);border-bottom:0;border-radius:22px 22px 0 0;
+  box-shadow:0 -18px 50px var(--shadow);transform:translateY(105%);visibility:hidden;
+  transition:transform .34s var(--ease),visibility 0s linear .34s}
+.sheet.open{transform:none;visibility:visible;transition:transform .34s var(--ease)}
+.sheet:focus{outline:none}
+.handle{height:28px;flex:none;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none}
+.handle span{width:42px;height:5px;border-radius:3px;background:var(--line-2)}
+.sheet-grab{touch-action:none}
+.sheet-body{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 20px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
+.sheet-headrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+
+.day-head{display:flex;align-items:center;gap:12px}
+.day-head svg{width:58px;height:58px;flex:none}
+.day-head .t{flex:1;min-width:0}
+.day-head h2{font-size:31px}
+.section{display:flex;flex-direction:column;gap:6px}
+.dropcap::first-letter{float:left;font-family:var(--f-display);font-size:46px;line-height:.85;padding:4px 6px 0 0;color:var(--violet)}
+.works{display:flex;flex-direction:column}
+.work{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:7px 0;border-bottom:1px dotted var(--line-2)}
+.work .name{font-weight:600}
+.work .why{grid-column:1/-1;font-size:15px;font-style:italic;color:var(--dim)}
+details.hours-box{border-top:1px solid var(--line);padding-top:10px}
+details.hours-box summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none;color:var(--ink)}
+details.hours-box summary::-webkit-details-marker{display:none}
+details.hours-box summary::before{content:"";width:8px;height:8px;border-right:1.5px solid var(--violet);border-bottom:1.5px solid var(--violet);transform:rotate(-45deg);transition:transform .2s;flex:none;margin:0 4px}
+details.hours-box[open] summary::before{transform:rotate(45deg)}
+.hours-scroll{max-height:320px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:6px;margin-top:6px}
+.hours{width:100%;border-collapse:collapse;font-size:15px}
+.hours td{padding:6px 8px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+.hours td:first-child{white-space:nowrap}
+.hours tr.now td{background:var(--panel-2);color:var(--ink-strong);font-weight:600}
+.hours tr.now td:first-child{box-shadow:inset 3px 0 0 var(--sabbat)}
+
+/* ---------- Timing ---------- */
+.timing,.grim{display:grid;gap:18px}
+.view-title{font-size:clamp(30px,8vw,40px)}
+.intents{display:flex;flex-wrap:wrap;gap:6px}
+.intent-btn{min-height:44px;padding:0 14px;border:1px solid var(--line-2);border-radius:22px;background:transparent;color:var(--ink);font-size:16px}
+.intent-btn[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:var(--on-violet);font-weight:600}
+.best{display:flex;flex-direction:column;gap:6px;max-height:480px;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+.best-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;min-height:60px;padding:10px 12px;text-align:left;background:var(--panel-2);border:1px solid transparent;border-radius:6px;color:var(--ink)}
+.best-row:hover{border-color:var(--violet)}
+.best-row svg{width:34px;height:34px;grid-row:span 2}
+.best-row .why{grid-column:2/-1;font-size:15px;font-style:italic;color:var(--dim)}
+.ref{display:flex;flex-direction:column}
+.ref-row{padding:10px 0;border-bottom:1px dotted var(--line-2);display:flex;flex-direction:column;gap:2px}
+.ref-row h4{font-family:var(--f-display);font-weight:500;font-size:22px;line-height:1.1}
+.ref-row .meta{font-size:15px;color:var(--dim)}
+
+/* ---------- Grimoire ---------- */
+details.plan summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+details.plan summary::-webkit-details-marker{display:none}
+details.plan summary h2{font-size:28px}
+details.plan summary .plus{width:44px;height:44px;border:1px solid var(--line-2);border-radius:22px;display:inline-flex;align-items:center;justify-content:center;font-size:24px;color:var(--violet-ink);transition:transform .2s}
+details.plan[open] summary .plus{transform:rotate(45deg)}
+form{display:flex;flex-direction:column;gap:14px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:16px;color:var(--dim)}
+input,select,textarea{width:100%;min-height:44px;font-size:17px;background:var(--input);border:1px solid var(--line-2);border-radius:6px;padding:10px 12px;color:var(--ink);-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--violet) 50%),linear-gradient(135deg,var(--violet) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
+input[type="date"]{display:block;min-height:46px}
+textarea{min-height:110px;resize:vertical;line-height:1.4}
+.spells{display:flex;flex-direction:column;gap:14px}
+.spell-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.spell-head .t{min-width:0;flex:1}
+.spell-head h3{font-family:var(--f-display);font-weight:500;font-size:27px;line-height:1.08;overflow-wrap:anywhere;color:var(--ink-strong)}
+.badge{font-size:14px;color:var(--dark-moon);border:1px solid var(--dark-moon);border-radius:3px;padding:0 6px;margin-left:6px;vertical-align:1px}
+.checks{display:flex;flex-direction:column}
+.check{display:flex;align-items:center;gap:12px;min-height:44px;padding:2px 0;border-bottom:1px dotted var(--line-soft);cursor:pointer}
+.check input{width:22px;height:22px;min-height:0;flex:none;padding:0;margin:0;-webkit-appearance:checkbox;appearance:auto;accent-color:var(--violet)}
+.check.done span{text-decoration:line-through;color:var(--dim)}
+.prog{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--spell);border-radius:2px;transition:width .3s var(--ease)}
+.suggest{display:flex;flex-wrap:wrap;gap:6px}
+.empty{padding:24px;border:1px dashed var(--line-2);border-radius:8px;color:var(--dim);text-align:center}
+
+/* Location & appearance sheet */
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+fieldset.seg{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+fieldset.seg legend{font-size:16px;color:var(--dim);margin-bottom:6px;padding:0}
+.seg-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line-2);border-radius:22px;overflow:hidden}
+.seg-opts label{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;position:relative}
+.seg-opts label+label{border-left:1px solid var(--line-2)}
+.seg-opts input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.seg-opts label:has(input:checked){background:var(--violet);color:var(--on-violet);font-weight:600}
+.seg-opts label:has(input:focus-visible){outline:2px solid var(--violet);outline-offset:-4px}
+
+/* ---------- Tablet ---------- */
+@media (min-width:600px){
+  .cell{min-height:78px;padding:6px 4px 10px}
+  .cell svg{width:26px;height:26px}
+  .c-num{font-size:16px}
+}
+@media (min-width:760px){
+  .tonight{max-width:1000px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:44px;row-gap:16px;align-items:center}
+  .tonight>*{grid-column:2}
+  .tonight>.tn-top{grid-column:1/-1}
+  .tonight>.tn-moon{grid-column:1;grid-row:2 / span 7;width:100%;max-width:440px}
+  .tn-head{align-items:flex-start;text-align:left;margin-top:0}
+  .tn-power{text-align:left}
+  .tn-cta{justify-self:start}
+  .timing{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+}
+/* ---------- Desktop ---------- */
+@media (min-width:900px){
+  :root{--tabbar-h:0px}
+  .tabbar{position:sticky;top:0;bottom:auto;display:flex;align-items:center;gap:6px;border-top:0;border-bottom:1px solid var(--line);
+    padding:max(10px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) 10px max(24px,env(safe-area-inset-left))}
+  .brand{display:block;margin-right:auto;font-family:var(--f-display);font-size:28px;color:var(--ink-strong);text-decoration:none}
+  .tab{flex-direction:row;min-height:44px;padding:0 16px;gap:8px;font-size:17px}
+  main{padding-top:24px;padding-bottom:56px}
+  .cal-layout{grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr);align-items:start}
+  .day.sheet{position:sticky;top:88px;z-index:auto;max-width:none;margin:0;transform:none;visibility:visible;transition:none;
+    max-height:calc(100dvh - 112px);border:1px solid var(--line);border-radius:8px;box-shadow:none;background:var(--panel);outline:1px solid var(--line-soft);outline-offset:-6px}
+  .day .handle,.day .sheet-close{display:none}
+  .day .sheet-body{padding:22px}
+  .grim{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:start}
+  .grim>details.plan{position:sticky;top:88px}
+  .sheet:not(.day){bottom:auto;top:50%;transform:translateY(-46%);opacity:0;border-radius:14px;border-bottom:1px solid var(--line-2);transition:transform .3s var(--ease),opacity .3s,visibility 0s linear .3s}
+  .sheet:not(.day).open{transform:translateY(-50%);opacity:1;transition:transform .3s var(--ease),opacity .3s}
+  .sheet:not(.day) .handle{display:none}
+  .sheet:not(.day) .sheet-body{padding-top:20px}
+}
+@media (min-width:1100px){
+  .cell{min-height:100px;align-items:stretch;padding:6px 6px 10px}
+  .cell svg{align-self:center}
+  .c-marks{display:none}
+  .c-tags{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .tag{font-size:12px;line-height:1.25;padding:1px 4px;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:color-mix(in srgb,currentColor 14%,transparent)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<nav class="tabbar" aria-label="Main">
+  <a class="brand" href="#tonight">Witch’s Almanac</a>
+  <a class="tab" href="#tonight" data-view="tonight">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span class="sc">Tonight</span></a>
+  <a class="tab" href="#calendar" data-view="calendar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="2.2"/></svg><span class="sc">Calendar</span></a>
+  <a class="tab" href="#timing" data-view="timing">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11M6.5 21h11M8 3c0 5.5 8 6 8 9s-8 3.5-8 9M16 3c0 5.5-8 6-8 9s8 3.5 8 9"/></svg><span class="sc">Timing</span></a>
+  <a class="tab" href="#grimoire" data-view="grimoire">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M12 7l.9 2.1L15 10l-2.1.9L12 13l-.9-2.1L9 10l2.1-.9z"/></svg><span class="sc">Grimoire</span></a>
+</nav>
+
+<main>
+  <!-- ============ Tonight ============ -->
+  <section id="view-tonight" class="view tonight" aria-labelledby="tnPhase">
+    <div class="tn-top">
+      <p class="tn-date sc" id="tnDate">Tonight</p>
+      <button class="pill" id="locBtn" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.3-7-11.5A7 7 0 0 1 19 9.5C19 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>
+        <span id="locName">Location</span>
+      </button>
+    </div>
+    <button class="tn-moon" id="tnMoon" aria-label="Open today’s reading"></button>
+    <div class="tn-head">
+      <p class="tn-eyebrow sc" id="tnEyebrow"></p>
+      <h1 class="tn-phase" id="tnPhase">Reading the sky…</h1>
+    </div>
+    <div class="stats" id="tnStats"></div>
+    <p class="tn-power" id="tnPower"></p>
+    <div class="counts" id="tnCount"></div>
+    <dl class="rows" id="tnRows"></dl>
+    <button class="btn tn-cta" id="tnRead"><span class="sc">Read today in full</span> <span aria-hidden="true">→</span></button>
+  </section>
+
+  <!-- ============ Calendar ============ -->
+  <section id="view-calendar" class="view" hidden>
+    <div class="cal-layout">
+      <div>
+        <div class="cal-head">
+          <button class="iconbtn" id="prevM" aria-label="Previous month">‹</button>
+          <h1 id="monthTitle"></h1>
+          <button class="iconbtn" id="nextM" aria-label="Next month">›</button>
+          <button class="btn today-btn" id="todayBtn"><span class="sc">Today</span></button>
+        </div>
+        <div class="dow" id="dow"></div>
+        <div class="grid" id="grid"></div>
+        <div class="legend" aria-label="Legend">
+          <span><i class="mk mk-full"></i>Full moon</span>
+          <span><i class="mk mk-new"></i>New</span>
+          <span><i class="mk mk-dark"></i>Dark</span>
+          <span><i class="mk mk-sabbat"></i>Sabbat</span>
+          <span><i class="mk mk-warn"></i>Eclipse · station</span>
+          <span><i class="mk mk-rx"></i>Retrograde</span>
+          <span><i class="mk mk-spell"></i>My spell</span>
+        </div>
+      </div>
+      <aside class="sheet day" id="daySheet" aria-labelledby="dayTitle" tabindex="-1">
+        <div class="handle sheet-grab" aria-hidden="true"><span></span></div>
+        <div class="sheet-body" id="dayPanel" aria-live="polite"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ Timing ============ -->
+  <section id="view-timing" class="view" hidden>
+    <div class="timing">
+      <div class="card">
+        <p class="eyebrow sc">Find the best day</p>
+        <h1 class="view-title">What are you working?</h1>
+        <div class="intents" id="intentBtns" role="group" aria-label="Kind of working"></div>
+        <div id="intentInfo"></div>
+        <h2 class="sec-title sc">Best days in the next 90</h2>
+        <div class="best" id="bestList"></div>
+      </div>
+      <div class="card">
+        <p class="eyebrow sc">Reference</p>
+        <h2 class="view-title">Moon phases</h2>
+        <div class="ref" id="phaseRef"></div>
+        <h2 class="view-title">Planetary days</h2>
+        <div class="ref" id="planetRef"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Grimoire ============ -->
+  <section id="view-grimoire" class="view" hidden>
+    <div class="grim">
+      <details class="card plan" id="planBox">
+        <summary><span><span class="eyebrow sc">New entry</span><h2>Plan a spell</h2></span><span class="plus" aria-hidden="true">+</span></summary>
+        <form id="spellForm">
+          <label class="f" for="fName">Spell name<input id="fName" required placeholder="e.g. Honey jar for the new job" autocomplete="off"></label>
+          <label class="f" for="fIntent">Kind of working<select id="fIntent"></select></label>
+          <label class="f" for="fSupplies">Supplies, one per line<textarea id="fSupplies"></textarea></label>
+          <label class="f" for="fNotes">Notes, words, steps<textarea id="fNotes" placeholder="Petition wording, steps, who it’s for…"></textarea></label>
+          <label class="f" for="fDate">Planned date (leave empty to pick from suggestions)<input type="date" id="fDate"></label>
+          <button class="btn primary" type="submit">Add to grimoire</button>
+        </form>
+      </details>
+      <div class="spells" id="spellList"></div>
+    </div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+
+<section class="sheet" id="locSheet" role="dialog" aria-modal="true" aria-labelledby="locTitle" tabindex="-1">
+  <div class="handle sheet-grab" aria-hidden="true"><span></span></div>
+  <div class="sheet-body">
+    <div class="sheet-headrow sheet-grab">
+      <h2 id="locTitle" style="font-size:32px">Location</h2>
+      <button class="iconbtn sheet-close" data-close aria-label="Close">×</button>
+    </div>
+    <p class="note">Used for sunrise, sunset and planetary hours. South of the equator the sabbats and the moon’s appearance flip.</p>
+    <label class="f" for="locSel">City<select id="locSel"></select></label>
+    <div class="row2">
+      <label class="f" for="latIn">Latitude<input id="latIn" autocomplete="off" placeholder="e.g. 50.06"></label>
+      <label class="f" for="lonIn">Longitude<input id="lonIn" autocomplete="off" placeholder="e.g. 19.94"></label>
+    </div>
+    <fieldset class="seg">
+      <legend>Appearance</legend>
+      <div class="seg-opts">
+        <label><input type="radio" name="theme" value="auto">Auto</label>
+        <label><input type="radio" name="theme" value="dark">Night</label>
+        <label><input type="radio" name="theme" value="light">Day</label>
+      </div>
+    </fieldset>
+    <button class="btn" id="pinWidget" type="button" hidden>Add the moon widget to my home screen</button>
+    <p class="note">Moon, sun and planet positions are calculated in the page and are accurate to within an hour or so.</p>
+  </div>
+</section>
+
+<script>
+/* ---------- Astronomy ---------- */
+const RAD=Math.PI/180, J2000=2451545, sin=Math.sin, cos=Math.cos;
+const norm=a=>((a%360)+360)%360;
+const toJD=t=>t/86400000+2440587.5;
+const fromJD=j=>new Date((j-2440587.5)*86400000);
+function sunLon(d){const g=(357.528+0.9856003*d)*RAD;return norm(280.460+0.9856474*d+1.915*sin(g)+0.020*sin(2*g));}
+function moonPos(d){
+  const L0=218.3165+13.17639648*d, M=(134.9634+13.06499295*d)*RAD, Ms=(357.5291+0.98560028*d)*RAD,
+        D=(297.8502+12.19074912*d)*RAD, F=(93.2721+13.22935024*d)*RAD;
+  const lon=L0+6.289*sin(M)+1.274*sin(2*D-M)+0.658*sin(2*D)-0.186*sin(Ms)-0.059*sin(2*M-2*D)
+    -0.057*sin(M-2*D+Ms)+0.053*sin(M+2*D)+0.046*sin(2*D-Ms)+0.041*sin(M-Ms)-0.035*sin(D)
+    -0.031*sin(M+Ms)-0.015*sin(2*F-2*D)+0.011*sin(M-4*D);
+  const lat=5.128*sin(F)+0.2806*sin(M+F)+0.2777*sin(M-F)+0.1732*sin(2*D-F);
+  return {lon:norm(lon),lat};
+}
+const elongJ=j=>{const d=j-J2000;return norm(moonPos(d).lon-sunLon(d));};
+const moonLonJ=j=>moonPos(j-J2000).lon;
+const sunLonJ=j=>sunLon(j-J2000);
+function crossings(fn,j0,j1,targets,step){
+  const out=[];let a=j0,fa=fn(a);
+  while(a<j1){
+    const b=Math.min(a+step,j1),fb=fn(b);
+    for(const t of targets){
+      const da=norm(fa-t+180)-180, db=norm(fb-t+180)-180;
+      if(da<0&&db>=0&&da>-90){
+        let lo=a,hi=b;
+        for(let i=0;i<30;i++){const mid=(lo+hi)/2;if(norm(fn(mid)-t+180)-180<0)lo=mid;else hi=mid;}
+        out.push({t,j:(lo+hi)/2});
+      }
+    }
+    a=b;fa=fb;
+  }
+  return out;
+}
+// Keplerian elements (J2000, per-century rates): a, e, I, L, long. perihelion, long. node
+const EL={
+  Mercury:[0.38709927,0.00000037,0.20563593,0.00001906,7.00497902,-0.00594749,252.25032350,149472.67411175,77.45779628,0.16047689,48.33076593,-0.12534081],
+  Venus:[0.72333566,0.00000390,0.00677672,-0.00004107,3.39467605,-0.00078890,181.97909950,58517.81538729,131.60246718,0.00268329,76.67984255,-0.27769418],
+  Earth:[1.00000261,0.00000562,0.01671123,-0.00004392,-0.00001531,-0.01294668,100.46457166,35999.37244981,102.93768193,0.32327364,0,0],
+  Mars:[1.52371034,0.00001847,0.09339410,0.00007882,1.84969142,-0.00813131,-4.55343205,19140.30268499,-23.94362959,0.44441088,49.55953891,-0.29257343]
+};
+function helio(p,T){
+  const k=EL[p],a=k[0]+k[1]*T,e=k[2]+k[3]*T,I=(k[4]+k[5]*T)*RAD,L=k[6]+k[7]*T,w=k[8]+k[9]*T,O=k[10]+k[11]*T;
+  const M=norm(L-w)*RAD,om=(w-O)*RAD,Om=O*RAD;
+  let E=M+e*sin(M);for(let i=0;i<8;i++)E-=(E-e*sin(E)-M)/(1-e*cos(E));
+  const xp=a*(cos(E)-e),yp=a*Math.sqrt(1-e*e)*sin(E);
+  return [(cos(om)*cos(Om)-sin(om)*sin(Om)*cos(I))*xp+(-sin(om)*cos(Om)-cos(om)*sin(Om)*cos(I))*yp,
+          (cos(om)*sin(Om)+sin(om)*cos(Om)*cos(I))*xp+(-sin(om)*sin(Om)+cos(om)*cos(Om)*cos(I))*yp];
+}
+function geoLon(p,j){const T=(j-J2000)/36525,[x,y]=helio(p,T),[X,Y]=helio('Earth',T);return norm(Math.atan2(y-Y,x-X)/RAD);}
+const isRetro=(p,j)=>norm(geoLon(p,j+0.5)-geoLon(p,j-0.5)+180)-180<0;
+function sunTimes(y,mo,da,lat,lon){
+  const n=Math.round(Date.UTC(y,mo,da,12)/86400000+2440587.5-J2000);
+  const Js=n-lon/360, M=norm(357.5291+0.98560028*Js), Mr=M*RAD;
+  const C=1.9148*sin(Mr)+0.02*sin(2*Mr)+0.0003*sin(3*Mr);
+  const lam=norm(M+C+180+102.9372)*RAD;
+  const Jt=J2000+Js+0.0053*sin(Mr)-0.0069*sin(2*lam);
+  const sd=sin(lam)*sin(23.44*RAD),cd=Math.sqrt(1-sd*sd);
+  const cw=(sin(-0.833*RAD)-sin(lat*RAD)*sd)/(cos(lat*RAD)*cd);
+  if(cw>1||cw<-1)return {rise:new Date(y,mo,da,6),set:new Date(y,mo,da,18),approx:true};
+  const w=Math.acos(cw)/RAD;
+  return {rise:fromJD(Jt-w/360),set:fromJD(Jt+w/360)};
+}
+
+/* ---------- Lore ---------- */
+const SIGNS=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+const SIGN_POWER={Aries:'courage, new starts, fast results',Taurus:'money, love that lasts, stability',Gemini:'communication, study, trickery',Cancer:'home, family, emotional healing',Leo:'confidence, fame, glamour',Virgo:'health, healing, order',Libra:'partnerships, justice, beauty',Scorpio:'power, secrets, curses, sex, transformation',Sagittarius:'luck, travel, truth',Capricorn:'career, structure, binding',Aquarius:'freedom, breaking habits and ties',Pisces:'dreams, psychic work, divination'};
+const SIGN_ELEMENT={Aries:'fire',Leo:'fire',Sagittarius:'fire',Taurus:'earth',Virgo:'earth',Capricorn:'earth',Gemini:'air',Libra:'air',Aquarius:'air',Cancer:'water',Scorpio:'water',Pisces:'water'};
+const DAY_RULERS=['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'];
+const CHALDEAN=['Saturn','Jupiter','Mars','Sun','Venus','Mercury','Moon'];
+const VS='︎';
+const PLANETS={
+  Sun:{g:'☉',color:'Gold, yellow',herbs:'Sunflower, St. John’s wort, bay laurel, cinnamon, calendula',stones:'Citrine, sunstone, tiger’s eye',power:'Success, vitality, fame, leadership, healing'},
+  Moon:{g:'☽',color:'White, silver',herbs:'Mugwort, jasmine, willow, white rose, poppy seed',stones:'Moonstone, selenite, pearl',power:'Intuition, dreams, psychic work, home, fertility'},
+  Mars:{g:'♂',color:'Red',herbs:'Dragon’s blood, black pepper, nettle, cayenne, basil',stones:'Carnelian, garnet, bloodstone',power:'Courage, protection, conflict, hexing, cutting ties'},
+  Mercury:{g:'☿',color:'Orange, light yellow',herbs:'Lavender, dill, peppermint, fennel, lemongrass',stones:'Agate, fluorite, aventurine',power:'Communication, study, travel, business, trickery'},
+  Jupiter:{g:'♃',color:'Royal blue, purple',herbs:'Clove, nutmeg, sage, oak, cinquefoil',stones:'Amethyst, lapis lazuli, sapphire',power:'Abundance, luck, law and justice, expansion'},
+  Venus:{g:'♀',color:'Green, pink',herbs:'Rose, apple, vanilla, yarrow, damiana',stones:'Rose quartz, emerald, jade',power:'Love, beauty, friendship, pleasure, art'},
+  Saturn:{g:'♄',color:'Black, deep indigo',herbs:'Myrrh, patchouli, mullein, cypress, comfrey',stones:'Obsidian, onyx, jet',power:'Binding, banishing, curses, boundaries, endings'}
+};
+const PHASES={
+  new:{label:'New moon',power:'Set intentions, write petitions, start a new cycle of work.',gather:['Write petitions and plan this cycle’s workings','Buy candles and oils for the month','Plant seeds for spell herbs']},
+  waxing:{label:'Waxing moon',power:'Draw things in: love, money, growth, success, attraction.',gather:['Harvest leaves, flowers and seeds (above-ground parts)','Gather and buy ingredients for attraction work','Dress candles and make attraction oils']},
+  full:{label:'Full moon',power:'Peak power for any working. Charge tools, divine, make moon water.',gather:['Set out a jar of water to make moon water','Charge crystals, tools and talismans in moonlight','Harvest herbs at peak potency','Infuse full-moon oils']},
+  waning:{label:'Waning moon',power:'Send things away: banishing, uncrossing, breaking habits, binding.',gather:['Dig roots and gather bark','Collect thorns, rusty nails and pins for banishing jars','Make black salt (salt with scraped ash or charcoal)']},
+  dark:{label:'Dark moon',power:'Hexes, curses, binding, shadow work and deep banishing. Also rest.',gather:['Gather graveyard dirt (leave a coin as payment)','Collect crossroads dirt','Cleanse and reset your altar']}
+};
+const INTENTS={
+  love:{name:'Love & attraction',phases:['waxing','full'],planets:['Venus','Moon'],signs:['Taurus','Libra','Cancer','Pisces'],candle:'Pink or red',supplies:['Pink or red candle','Rose petals','Rose quartz','Honey','Cinnamon','Vanilla']},
+  money:{name:'Money & prosperity',phases:['waxing','full'],planets:['Jupiter','Sun'],signs:['Taurus','Capricorn','Leo','Sagittarius'],candle:'Green or gold',supplies:['Green candle','Bay leaves','Cinnamon','Basil','Citrine','Coins']},
+  success:{name:'Success & career',phases:['waxing','full'],planets:['Sun','Jupiter','Mercury'],signs:['Leo','Capricorn','Aries'],candle:'Gold or orange',supplies:['Gold candle','Bay leaf','Cinnamon','Sunflower petals','Tiger’s eye']},
+  glamour:{name:'Glamour & beauty',phases:['waxing','full'],planets:['Venus','Sun'],signs:['Leo','Libra','Taurus'],candle:'Pink',supplies:['Pink candle','Rose water','Hand mirror','Vanilla','Rose quartz']},
+  justice:{name:'Justice & court cases',phases:['waxing','full'],planets:['Jupiter','Sun'],signs:['Libra','Sagittarius'],candle:'Purple or blue',supplies:['Purple candle','Galangal root','Calendula','Lapis lazuli','Copy of the case papers']},
+  newstart:{name:'New beginnings',phases:['new','waxing'],planets:['Sun','Mercury'],signs:['Aries','Aquarius'],candle:'White',supplies:['White candle','Seeds','Frankincense','Clear quartz','Fresh paper for a petition']},
+  healing:{name:'Healing',phases:['waxing','full','waning'],planets:['Sun','Moon'],signs:['Virgo','Cancer','Pisces'],candle:'Blue or white',supplies:['Blue candle','Lavender','Eucalyptus','Chamomile','Clear quartz']},
+  protection:{name:'Protection & warding',phases:['full','waning','waxing'],planets:['Mars','Saturn','Sun'],signs:['Aries','Capricorn','Scorpio'],candle:'Black or white',supplies:['Black salt','Rosemary','Iron nails','Black tourmaline','White candle']},
+  divination:{name:'Divination & psychic work',phases:['full','dark'],planets:['Moon','Mercury'],signs:['Pisces','Scorpio','Cancer'],candle:'Purple or silver',supplies:['Purple candle','Mugwort','Star anise','Amethyst','Scrying bowl or black mirror']},
+  cleansing:{name:'Cleansing',phases:['waning','full'],planets:['Moon','Saturn'],signs:['Virgo','Pisces','Cancer'],candle:'White',supplies:['White candle','Sea salt','Rosemary','Selenite','Frankincense']},
+  uncrossing:{name:'Uncrossing & hex-breaking',phases:['waning','full'],planets:['Sun','Jupiter','Mars'],signs:['Aries','Leo','Aquarius'],candle:'White or reversing (red/black)',supplies:['White candle','Hyssop','Rue','Salt for a bath','Lemon','Small mirror to reflect it back']},
+  banishing:{name:'Banishing',phases:['waning','dark'],planets:['Saturn','Mars'],signs:['Scorpio','Capricorn','Aquarius'],candle:'Black',supplies:['Black candle','Black salt','Cayenne','Vinegar','Obsidian']},
+  binding:{name:'Binding',phases:['waning','dark'],planets:['Saturn'],signs:['Capricorn','Scorpio','Taurus'],candle:'Black',supplies:['Black cord or twine','Black candle','Poppet, photo or name paper','Mullein','Jar with lid']},
+  curse:{name:'Curses & hexes',phases:['dark','waning'],planets:['Saturn','Mars'],signs:['Scorpio','Capricorn','Aries'],candle:'Black',supplies:['Black candle','Black pepper','Graveyard dirt','Rusty nails','Vinegar','Name paper or taglock']},
+  shadow:{name:'Shadow work',phases:['dark','waning'],planets:['Saturn','Moon'],signs:['Scorpio','Pisces'],candle:'Black or purple',supplies:['Black candle','Mugwort','Journal','Obsidian','Myrrh']}
+};
+const SABBATS={
+  Samhain:{text:'The veil is thinnest. Ancestor work, divination, hexes and protection.',boost:['divination','shadow','curse','protection','banishing']},
+  Yule:{text:'Longest night, rebirth of the sun. Renewal, hope, protecting the home.',boost:['newstart','protection','success']},
+  Imbolc:{text:'Brigid’s fire. Purification, inspiration, healing.',boost:['cleansing','healing','newstart']},
+  Ostara:{text:'Day and night in balance. Fertility, planting intentions, new growth.',boost:['newstart','love','money']},
+  Beltane:{text:'Fire festival. Love, passion, fertility, abundance.',boost:['love','glamour','money']},
+  Litha:{text:'Sun at its height. Strength, success. The classic Midsummer herb harvest.',boost:['success','healing','protection']},
+  Lughnasadh:{text:'First harvest. Gratitude, abundance, skill.',boost:['money','success','justice']},
+  Mabon:{text:'Second harvest and balance. Thanksgiving, letting go, protection.',boost:['banishing','cleansing','protection','binding']}
+};
+const FM_NAMES=['Wolf','Snow','Worm','Pink','Flower','Strawberry','Buck','Sturgeon','Corn','Hunter’s','Beaver','Cold'];
+
+/* ---------- State ---------- */
+const CITIES=[['Manila',14.6,121.0,'Asia/Manila'],['Tokyo',35.68,139.69,'Asia/Tokyo'],['Singapore',1.35,103.82,'Asia/Singapore'],['Delhi',28.61,77.21,'Asia/Kolkata'],['Dubai',25.2,55.27,'Asia/Dubai'],['Sydney',-33.87,151.21,'Australia/Sydney'],['Auckland',-36.85,174.76,'Pacific/Auckland'],['Johannesburg',-26.2,28.05,'Africa/Johannesburg'],['London',51.51,-0.13,'Europe/London'],['Paris',48.86,2.35,'Europe/Paris'],['Berlin',52.52,13.4,'Europe/Berlin'],['New York',40.71,-74.0,'America/New_York'],['Chicago',41.88,-87.63,'America/Chicago'],['Los Angeles',34.05,-118.24,'America/Los_Angeles'],['Mexico City',19.43,-99.13,'America/Mexico_City'],['São Paulo',-23.55,-46.63,'America/Sao_Paulo']];
+const store={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f;}catch(e){return f;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+function defaultLoc(){
+  let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+  const c=CITIES.find(c=>c[3]===tz);
+  if(c)return {name:c[0],lat:c[1],lon:c[2]};
+  return {name:'Custom',lat:40,lon:Math.round(-new Date().getTimezoneOffset()/60*15)};
+}
+let loc=store.get('wa.loc',null)||defaultLoc();
+const now=new Date();
+const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+let viewMonth=new Date(today.getFullYear(),today.getMonth(),1);
+let selected=new Date(today);
+let intentSel='love';
+const EXAMPLES=[
+  {id:'ex1',example:true,name:'Honey jar to sweeten a new friendship',intent:'love',notes:'Write their name three times, cross with your own, fold toward you. Burn a pink candle on the lid each Friday.',supplies:INTENTS.love.supplies.map(t=>({t,done:false})),date:''},
+  {id:'ex2',example:true,name:'Freezer binding for a harasser',intent:'binding',notes:'Name paper in water with black pepper, seal and freeze. Speak the binding three times.',supplies:INTENTS.binding.supplies.map((t,i)=>({t,done:i<2})),date:''}
+];
+let spells=store.get('wa.spells',null)||EXAMPLES;
+const saveSpells=()=>store.set('wa.spells',spells);
+
+/* ---------- Day computation ---------- */
+const keyOf=d=>d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
+const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const cache=new Map();
+function sabbatOn(y,mo,da,j0,j1){
+  const south=loc.lat<0, k=mo+'-'+da;
+  const fixed=south?{'1-1':'Lughnasadh','4-1':'Samhain','7-1':'Imbolc','9-31':'Beltane'}:{'1-1':'Imbolc','4-1':'Beltane','7-1':'Lughnasadh','9-31':'Samhain'};
+  if(fixed[k])return fixed[k];
+  const c=crossings(sunLonJ,j0,j1,[0,90,180,270],1)[0];
+  if(c)return (south?{0:'Mabon',90:'Yule',180:'Ostara',270:'Litha'}:{0:'Ostara',90:'Litha',180:'Mabon',270:'Yule'})[c.t];
+  return null;
+}
+function fullMoonName(jEv,dt){
+  let name=FM_NAMES[dt.getMonth()]+' Moon';
+  if(loc.lat>=0){
+    const y=dt.getFullYear(),eq=crossings(sunLonJ,toJD(new Date(y,8,15).getTime()),toJD(new Date(y,9,1).getTime()),[180],1)[0];
+    if(eq&&Math.abs(jEv-eq.j)<=15)name='Harvest Moon';
+  }
+  const prev=fromJD(jEv-29.53);
+  if(prev.getMonth()===dt.getMonth()&&prev.getFullYear()===dt.getFullYear())name+=' · Blue Moon';
+  return name;
+}
+function dayInfo(dt){
+  const k=keyOf(dt);if(cache.has(k))return cache.get(k);
+  const y=dt.getFullYear(),mo=dt.getMonth(),da=dt.getDate();
+  const j0=toJD(new Date(y,mo,da).getTime()),j1=toJD(new Date(y,mo,da+1).getTime()),jn=toJD(new Date(y,mo,da,12).getTime());
+  const mp=moonPos(jn-J2000),E=norm(mp.lon-sunLon(jn-J2000)),illum=(1-cos(E*RAD))/2,waxing=E<180;
+  const ev=crossings(elongJ,j0,j1,[0,90,180,270],0.125)[0];
+  let event=null;
+  if(ev){
+    event={type:['new','first','full','last'][ev.t/90],time:fromJD(ev.j)};
+    if(ev.t===0||ev.t===180){
+      if(Math.abs(moonPos(ev.j-J2000).lat)<1.45)event.eclipse=ev.t===180?'Lunar eclipse':'Solar eclipse';
+      if(ev.t===180)event.name=fullMoonName(ev.j,dt);
+    }
+  }
+  let phaseName,cat;
+  if(event&&event.type==='new'){phaseName='New Moon';cat='new';}
+  else if(event&&event.type==='full'){phaseName='Full Moon';cat='full';}
+  else{
+    if(event&&event.type==='first')phaseName='First Quarter';
+    else if(event&&event.type==='last')phaseName='Last Quarter';
+    else if(!waxing&&illum<0.04)phaseName='Dark Moon';
+    else phaseName=E<90?'Waxing Crescent':E<180?'Waxing Gibbous':E<270?'Waning Gibbous':'Waning Crescent';
+    cat=illum>=0.985?'full':(!waxing&&illum<0.04)?'dark':waxing?'waxing':'waning';
+  }
+  const ing=crossings(moonLonJ,j0,j1,[0,30,60,90,120,150,180,210,240,270,300,330],0.125)[0];
+  const retro={},stations=[];
+  for(const p of ['Mercury','Venus','Mars']){
+    retro[p]=isRetro(p,jn);
+    const before=isRetro(p,jn-1);
+    if(before!==retro[p])stations.push(p+(retro[p]?' stations retrograde':' stations direct'));
+  }
+  const info={date:new Date(y,mo,da),E,illum,waxing,phaseName,cat,event,
+    sign:SIGNS[Math.floor(mp.lon/30)],
+    ingress:ing?{sign:SIGNS[ing.t/30],time:fromJD(ing.j)}:null,
+    sabbat:sabbatOn(y,mo,da,j0,j1),retro,stations,ruler:DAY_RULERS[dt.getDay()]};
+  cache.set(k,info);return info;
+}
+function score(ik,info){
+  const I=INTENTS[ik];let s=0;const why=[];
+  const p=I.phases.indexOf(info.cat);
+  if(p===0){s+=4;why.push(PHASES[info.cat].label.toLowerCase());}
+  else if(p>0){s+=3;why.push(PHASES[info.cat].label.toLowerCase());}
+  else s-=2;
+  const pl=I.planets.indexOf(info.ruler);
+  if(pl===0){s+=3;why.push('day of '+info.ruler);}else if(pl>0){s+=2;why.push('day of '+info.ruler);}
+  if(I.signs.includes(info.sign)){s+=2;why.push('Moon in '+info.sign);}
+  if(info.sabbat&&SABBATS[info.sabbat].boost.includes(ik)){s+=2;why.push(info.sabbat);}
+  if(info.event&&info.event.eclipse&&['curse','banishing','shadow','divination'].includes(ik)){s+=1;why.push(info.event.eclipse.toLowerCase());}
+  if(info.retro.Mercury&&['justice','success','newstart','love','money'].includes(ik)){s-=1;why.push('Mercury retrograde (−)');}
+  return {s,why};
+}
+function bestDates(ik,days=90,count=6){
+  const rows=[];
+  for(let i=0;i<days;i++){const d=new Date(today.getFullYear(),today.getMonth(),today.getDate()+i);const info=dayInfo(d);rows.push({d,info,...score(ik,info)});}
+  rows.sort((a,b)=>b.s-a.s||a.d-b.d);
+  const out=[];
+  for(const r of rows){if(out.length>=count)break;if(out.some(o=>Math.abs(o.d-r.d)<2.5*864e5))continue;out.push(r);}
+  return out.sort((a,b)=>a.d-b.d);
+}
+function planetaryHours(dt){
+  const y=dt.getFullYear(),mo=dt.getMonth(),da=dt.getDate();
+  const a=sunTimes(y,mo,da,loc.lat,loc.lon),b=sunTimes(y,mo,da+1,loc.lat,loc.lon);
+  const dayLen=(a.set-a.rise)/12,nightLen=(b.rise-a.set)/12;
+  const start=CHALDEAN.indexOf(DAY_RULERS[dt.getDay()]);
+  const hours=[];
+  for(let i=0;i<24;i++){
+    const from=i<12?new Date(+a.rise+i*dayLen):new Date(+a.set+(i-12)*nightLen);
+    const to=i<12?new Date(+a.rise+(i+1)*dayLen):new Date(+a.set+(i-11)*nightLen);
+    hours.push({i,from,to,ruler:CHALDEAN[(start+i)%7],night:i>=12});
+  }
+  return {rise:a.rise,set:a.set,hours,approx:a.approx};
+}
+function currentHour(){
+  const t=new Date();
+  for(const off of [-1,0]){const d=new Date(today.getFullYear(),today.getMonth(),today.getDate()+off);const h=planetaryHours(d).hours.find(h=>t>=h.from&&t<h.to);if(h)return h;}
+  return null;
+}
+const INTENTS_BY_PLANET={};
+for(const p of Object.keys(PLANETS))INTENTS_BY_PLANET[p]=Object.keys(INTENTS).filter(k=>INTENTS[k].planets[0]===p).map(k=>INTENTS[k].name.split(' ')[0]).join(', ')||PLANETS[p].power.split(',')[0];
+
+/* =========================================================
+   Presentation (everything below is UI only)
+   ========================================================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtTime=d=>d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+const fmtDay=d=>d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'});
+const fmtLong=d=>d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric',year:'numeric'});
+const fmtShort=d=>d.toLocaleDateString([], {weekday:'short',day:'numeric'});
+const g=p=>PLANETS[p].g+VS;
+const SIGN_GLYPH={Aries:'♈',Taurus:'♉',Gemini:'♊',Cancer:'♋',Leo:'♌',Virgo:'♍',Libra:'♎',Scorpio:'♏',Sagittarius:'♐',Capricorn:'♑',Aquarius:'♒',Pisces:'♓'};
+const sg=s=>SIGN_GLYPH[s]+VS;
+const daysUntil=d=>Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-today)/864e5);
+function nextWhere(pred,max=400){for(let i=0;i<max;i++){const d=new Date(today.getFullYear(),today.getMonth(),today.getDate()+i);const info=dayInfo(d);if(pred(info))return info;}return null;}
+const inDays=n=>n===0?'today':n===1?'tomorrow':'in '+n+' days';
+const pipCount=s=>Math.max(0,Math.min(5,Math.round(s/2.2)));
+// Workings whose first phase is waning/dark draw in the "sending away" colour; the rest the "drawing in" colour.
+const intentTone=k=>['waning','dark'].includes(INTENTS[k].phases[0])?'wane':'wax';
+const pipsFor=(s,tone='wax')=>{const n=pipCount(s);return `<span class="pips ${tone}" role="img" aria-label="Strength ${n} of 5">`+[0,1,2,3,4].map(i=>`<i class="pip${i<n?' on':''}"></i>`).join('')+'</span>';};
+const CAT_LOOK={
+  new:{eyebrow:'new moon · seeding',cls:'c-dark'},
+  waxing:{eyebrow:'waxing · drawing in',cls:'c-wax'},
+  full:{eyebrow:'full moon · peak power',cls:'c-full'},
+  waning:{eyebrow:'waning · sending away',cls:'c-wane'},
+  dark:{eyebrow:'dark moon · hexing & rest',cls:'c-dark'}
+};
+
+/* Moon drawing — the exact phase geometry from the original app. */
+function moonInner(E){
+  const r=46,c=50,k=cos(E*RAD),rx=Math.abs(k)*r,illum=(1-k)/2,waxing=E<180;
+  const d=waxing?`M${c} ${c-r}A${r} ${r} 0 0 1 ${c} ${c+r}A${rx} ${r} 0 0 ${illum<0.5?0:1} ${c} ${c-r}Z`
+                :`M${c} ${c-r}A${r} ${r} 0 0 0 ${c} ${c+r}A${rx} ${r} 0 0 ${illum<0.5?1:0} ${c} ${c-r}Z`;
+  const flip=loc.lat<0?' transform="matrix(-1 0 0 1 100 0)"':'';
+  return {d,flip,illum,body:`<circle class="m-dark" cx="50" cy="50" r="46"/>${illum>0.005?`<path class="m-lit" d="${d}"${flip}/>`:''}`};
+}
+function moonSVG(E,label){
+  const m=moonInner(E);
+  return `<svg viewBox="0 0 100 100" ${label?`role="img" aria-label="${esc(label)}"`:'aria-hidden="true"'}>${m.body}</svg>`;
+}
+/* Tonight's moon inside the wheel of the lunar month. */
+function wheelSVG(E,label){
+  const m=moonInner(E);
+  const ring=[0,45,90,135,180,225,270,315].map(e=>{
+    const x=150+117*sin(e*RAD)-11,y=150-117*cos(e*RAD)-11;
+    const near=Math.abs(((E-e+540)%360)-180)<22.5;
+    return `<svg class="ring-moon${near?' near':''}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="22" height="22" viewBox="0 0 100 100">${moonInner(e).body}</svg>`;
+  }).join('');
+  const ex=(150+104*sin(E*RAD)).toFixed(2),ey=(150-104*cos(E*RAD)).toFixed(2);
+  const arc=E<0.5?'':`<path class="wheel-arc ${E<180?'wax':'wane'}" d="M150 46A104 104 0 ${E>180?1:0} 1 ${ex} ${ey}"/>`;
+  const star=(x,y,s)=>`<path class="wheel-star" d="M${x} ${y-4*s}l${1.2*s} ${2.8*s} ${2.8*s} ${1.2*s} ${-2.8*s} ${1.2*s} ${-1.2*s} ${2.8*s} ${-1.2*s} ${-2.8*s} ${-2.8*s} ${-1.2*s} ${2.8*s} ${-1.2*s}z"/>`;
+  const lit=m.illum>0.005?`<g${m.flip}><path d="${m.d}" fill="url(#wLit)"/><g clip-path="url(#wClip)" style="fill:var(--maria)" opacity=".28"><circle cx="38" cy="36" r="9"/><circle cx="58" cy="30" r="6"/><circle cx="64" cy="54" r="10"/><circle cx="42" cy="62" r="5"/><circle cx="55" cy="74" r="4"/><circle cx="30" cy="52" r="4"/></g></g>`:'';
+  return `<svg viewBox="18 18 264 264" role="img" aria-label="${esc(label)}">
+    <defs>
+      <radialGradient id="wLit" cx="42%" cy="38%" r="70%"><stop offset="0" style="stop-color:var(--moon-lit)"/><stop offset=".72" style="stop-color:var(--moon-lit)"/><stop offset="1" style="stop-color:var(--moon-lit-2)"/></radialGradient>
+      <radialGradient id="wHalo" cx="50%" cy="50%" r="50%"><stop offset=".55" style="stop-color:var(--halo)"/><stop offset="1" stop-opacity="0" style="stop-color:var(--halo)"/></radialGradient>
+      <clipPath id="wClip"><path d="${m.d}"/></clipPath>
+    </defs>
+    <circle cx="150" cy="150" r="120" fill="url(#wHalo)"/>
+    <circle class="wheel-inner" cx="150" cy="150" r="92"/>
+    <circle class="wheel-track" cx="150" cy="150" r="104"/>
+    <circle class="wheel-ring" cx="150" cy="150" r="117"/>
+    ${arc}
+    <svg x="70" y="70" width="160" height="160" viewBox="0 0 100 100"><circle class="m-dark" cx="50" cy="50" r="46" style="stroke-width:.6"/>${lit}</svg>
+    ${ring}
+    <g transform="rotate(${E.toFixed(1)} 150 150)"><path class="wheel-pointer" d="M150 52l4 6-4 6-4-6z"/></g>
+    ${star(40,40,1.1)}${star(262,50,.8)}${star(44,264,.8)}${star(258,260,1.1)}
+  </svg>`;
+}
+
+/* ---------- Tonight ---------- */
+function renderTonight(){
+  const info=dayInfo(today);
+  const look=CAT_LOOK[info.cat];
+  const title=info.event&&info.event.name?info.event.name:info.phaseName;
+  $('tnDate').textContent=today.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'});
+  $('locName').textContent=loc.name==='Custom'?`${loc.lat}, ${loc.lon}`:loc.name;
+  $('tnMoon').innerHTML=wheelSVG(info.E,`${title}, ${Math.round(info.illum*100)}% lit, marked on the wheel of the lunar month`);
+  $('tnMoon').setAttribute('aria-label',`${title}. Open today’s reading`);
+  const eb=$('tnEyebrow');eb.textContent=look.eyebrow;eb.className='tn-eyebrow sc '+look.cls;
+  $('tnPhase').textContent=title;
+  $('tnStats').innerHTML=`
+    <div class="stat"><b class="num">${Math.round(info.illum*100)}%</b><span class="sc">lit</span></div>
+    <div class="stat"><b>${sg(info.sign)} ${info.sign}</b><span class="sc">moon sign</span></div>
+    <div class="stat"><b>${g(info.ruler)} ${info.ruler}</b><span class="sc">rules the day</span></div>`;
+  $('tnPower').textContent=PHASES[info.cat].power+' The '+info.sign+' moon favours '+SIGN_POWER[info.sign]+'.';
+  const nf=nextWhere(i=>i.event&&i.event.type==='full'), nn=nextWhere(i=>i.event&&i.event.type==='new'), ns=nextWhere(i=>!!i.sabbat);
+  const count=(lbl,cls,inf,what)=>{
+    if(!inf)return `<div class="count"><span class="lbl sc ${cls}">${lbl}</span><span class="n">–</span></div>`;
+    const n=daysUntil(inf.date);
+    return `<div class="count"><span class="lbl sc ${cls}">${lbl}</span>
+      <span class="n num${n===0?' word':''}">${n===0?'Today':n}</span>
+      <span class="sub">${n===0?'':(n===1?'day':'days')+' · '}${esc(fmtShort(inf.date))}</span>
+      <span class="what ${cls}">${esc(what)}</span></div>`;
+  };
+  $('tnCount').innerHTML=
+    count('full moon','c-full',nf,nf&&nf.event.name||'')+
+    count('new moon','c-dark',nn,nn?'in '+nn.sign:'')+
+    count('sabbat','c-sabbat',ns,ns?ns.sabbat:'');
+  const h=currentHour();
+  const retros=['Mercury','Venus','Mars'].filter(p=>info.retro[p]);
+  $('tnRows').innerHTML=`
+    <div><dt class="sc">planetary hour</dt><dd>${h?`${g(h.ruler)} ${h.ruler} <span class="dim">until</span> <span class="num">${fmtTime(h.to)}</span>`:'–'}</dd></div>
+    <div><dt class="sc">retrograde</dt><dd>${retros.length?`<span class="c-warn">${retros.map(p=>g(p)+' '+p).join(', ')}</span>`:'None — all planets direct'}</dd></div>
+    ${info.stations.length?`<div><dt class="sc">station</dt><dd class="c-warn">${esc(info.stations.join(', '))}</dd></div>`:''}
+    ${info.event&&info.event.eclipse?`<div><dt class="sc">eclipse</dt><dd class="c-warn">${info.event.eclipse} · ${fmtTime(info.event.time)}</dd></div>`:''}`;
+}
+
+/* ---------- Calendar ---------- */
+const DOW_FULL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function renderDow(){
+  $('dow').innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((n,i)=>`<div aria-label="${DOW_FULL[i]}, ruled by ${DAY_RULERS[i]}"><span class="sc" aria-hidden="true">${n}</span><small aria-hidden="true">${g(DAY_RULERS[i])}</small></div>`).join('');
+}
+function spellsOn(d){const iso=isoOf(d);return spells.filter(s=>s.date===iso);}
+function renderCalendar(){
+  $('monthTitle').textContent=viewMonth.toLocaleDateString([], {month:'long',year:'numeric'});
+  const first=new Date(viewMonth),start=new Date(first.getFullYear(),first.getMonth(),1-first.getDay());
+  const weeks=Math.ceil((first.getDay()+new Date(first.getFullYear(),first.getMonth()+1,0).getDate())/7);
+  const cells=[];
+  for(let i=0;i<weeks*7;i++){
+    const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),info=dayInfo(d);
+    const mk=[],tags=[],said=[];
+    if(info.event&&info.event.type==='full'){mk.push('full');tags.push(['c-full',info.event.name]);said.push(info.event.name);}
+    if(info.event&&info.event.type==='new'){mk.push('new');tags.push(['c-dark','New Moon']);said.push('New Moon');}
+    if(info.phaseName==='Dark Moon'){mk.push('dark');tags.push(['c-dark','Dark Moon']);said.push('Dark Moon');}
+    if(info.event&&info.event.eclipse){mk.push('warn');tags.push(['c-warn',info.event.eclipse]);said.push(info.event.eclipse);}
+    if(info.sabbat){mk.push('sabbat');tags.push(['c-sabbat',info.sabbat]);said.push(info.sabbat);}
+    for(const st of info.stations){mk.push('warn');tags.push(['c-warn',st.replace(' stations ',' ')]);said.push(st);}
+    const sp=spellsOn(d);
+    if(sp.length){mk.push('spell');tags.push(['c-spell',sp[0].name+(sp.length>1?' +'+(sp.length-1):'')]);said.push(sp.length+' spell'+(sp.length>1?'s':'')+' planned');}
+    const rx=['Mercury','Venus','Mars'].filter(p=>info.retro[p]);
+    if(rx.length)said.push(rx.join(' and ')+' retrograde');
+    const cls=['cell'];if(d.getMonth()!==first.getMonth())cls.push('out');if(+d===+today)cls.push('today');
+    const label=`${fmtLong(d)}${+d===+today?', today':''}. ${info.phaseName}, Moon in ${info.sign}${said.length?'. '+said.join(', '):''}`;
+    cells.push(`<button class="${cls.join(' ')}" data-date="${isoOf(d)}" aria-pressed="${+d===+selected}" aria-label="${esc(label)}">
+      <span class="c-top"><span class="c-num num">${d.getDate()}</span><span class="c-sign">${sg(info.sign)}</span></span>
+      ${moonSVG(info.E,'')}
+      <span class="c-marks">${mk.slice(0,4).map(k=>`<i class="mk mk-${k}"></i>`).join('')}</span>
+      <span class="c-tags">${tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join('')}</span>
+      ${rx.length?'<span class="c-rx"></span>':''}
+    </button>`);
+  }
+  $('grid').innerHTML=cells.join('');
+}
+function renderDay(){
+  const info=dayInfo(selected),el=$('dayPanel');
+  const title=info.event&&info.event.name?info.event.name:info.phaseName;
+  const chips=[`<span class="chip full">${Math.round(info.illum*100)}% lit</span>`,`<span class="chip">${sg(info.sign)} Moon in ${info.sign}</span>`,`<span class="chip">${g(info.ruler)} Day of ${info.ruler}</span>`];
+  if(info.ingress)chips.push(`<span class="chip">Enters ${sg(info.ingress.sign)} ${info.ingress.sign} <span class="num">${fmtTime(info.ingress.time)}</span></span>`);
+  if(info.event&&info.event.type!=='first'&&info.event.type!=='last'&&info.event.time)chips.push(`<span class="chip full">Exact <span class="num">${fmtTime(info.event.time)}</span></span>`);
+  if(info.event&&info.event.eclipse)chips.push(`<span class="chip warn">▲ ${info.event.eclipse}</span>`);
+  for(const p of ['Mercury','Venus','Mars'])if(info.retro[p])chips.push(`<span class="chip warn">${g(p)} ${p} ℞</span>`);
+  for(const st of info.stations)chips.push(`<span class="chip warn">▲ ${esc(st)}</span>`);
+  if(info.sabbat)chips.push(`<span class="chip sabbat">◆ ${info.sabbat}</span>`);
+  const ranked=Object.keys(INTENTS).map(k=>({k,...score(k,info)})).sort((a,b)=>b.s-a.s);
+  const top=ranked.slice(0,4),worst=ranked.slice(-3).map(r=>INTENTS[r.k].name.toLowerCase());
+  const P=PLANETS[info.ruler];
+  const elem=SIGN_ELEMENT[info.sign];
+  const gather=[...PHASES[info.cat].gather];
+  gather.push(elem==='fire'||elem==='air'?`Moon in a dry ${elem} sign: good for harvesting herbs to dry and store`:elem==='water'?'Moon in a wet water sign: good for planting and watering, poor for drying herbs':'Moon in an earth sign: good for roots and planting root crops');
+  gather.push(`${info.ruler}’s day: stock up on ${P.herbs.toLowerCase()}`);
+  const ph=planetaryHours(selected),t=new Date();
+  const sp=spellsOn(selected);
+  const hoursOpen=el.querySelector('details.hours-box')?.open;
+  el.innerHTML=`
+    <div class="sheet-headrow sheet-grab">
+      <div class="day-head">${moonSVG(info.E,info.phaseName+', '+Math.round(info.illum*100)+'% lit')}<div class="t"><p class="eyebrow sc">${esc(selected.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</p><h2 id="dayTitle">${esc(title)}</h2></div></div>
+      <button class="iconbtn sheet-close" data-close aria-label="Close day reading">×</button>
+    </div>
+    <div class="chips">${chips.join('')}</div>
+    ${info.sabbat?`<div class="section"><h3 class="sec-title sc c-sabbat">Sabbat · ${info.sabbat}</h3><p>${SABBATS[info.sabbat].text}</p></div>`:''}
+    <div class="section"><h3 class="sec-title sc">The power today</h3><p class="dropcap">${PHASES[info.cat].power} The ${info.sign} moon lends ${SIGN_POWER[info.sign]}. ${info.ruler} rules the day: ${P.power.toLowerCase()}.</p></div>
+    <div class="section"><h3 class="sec-title sc">Favoured workings</h3>
+      <div class="works">${top.map(r=>`<div class="work"><span class="name">${INTENTS[r.k].name}</span>${pipsFor(r.s,intentTone(r.k))}<span class="why">${esc(r.why.join(' · ')||'no strong signs')}</span></div>`).join('')}</div>
+      <p class="note">Weakest today: ${worst.join(', ')}.</p></div>
+    ${sp.length?`<div class="section"><h3 class="sec-title sc c-spell">Your spells planned</h3><ul class="list">${sp.map(s=>`<li>${esc(s.name)}</li>`).join('')}</ul></div>`:''}
+    <div class="section"><h3 class="sec-title sc">Gather &amp; prepare</h3><ul class="list">${gather.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="section"><h3 class="sec-title sc">${info.ruler} correspondences</h3><dl class="corr"><dt>Candle</dt><dd>${P.color}</dd><dt>Herbs</dt><dd>${P.herbs}</dd><dt>Stones</dt><dd>${P.stones}</dd></dl></div>
+    <details class="hours-box"${hoursOpen?' open':''}><summary>Planetary hours · <span class="num">☼ ${fmtTime(ph.rise)}</span> · <span class="num">☾ ${fmtTime(ph.set)}</span>${ph.approx?' (approx.)':''}</summary>
+      <div class="hours-scroll"><table class="hours"><tbody>${ph.hours.map(h=>`<tr class="${t>=h.from&&t<h.to?'now':''}"><td class="num">${fmtTime(h.from)}</td><td class="dim">${h.night?'Night':'Day'} ${(h.i%12)+1}</td><td>${g(h.ruler)} ${h.ruler}</td><td class="dim">${INTENTS_BY_PLANET[h.ruler]}</td></tr>`).join('')}</tbody></table></div>
+      <p class="note" style="margin-top:8px">Work inside an hour ruled by the planet that matches your spell to strengthen it.</p>
+    </details>`;
+}
+
+/* ---------- Timing ---------- */
+function renderTiming(){
+  $('intentBtns').innerHTML=Object.entries(INTENTS).map(([k,I])=>`<button class="intent-btn" data-intent="${k}" aria-pressed="${k===intentSel}">${I.name}</button>`).join('');
+  const I=INTENTS[intentSel];
+  $('intentInfo').innerHTML=`<dl class="corr"><dt>Moon</dt><dd>${I.phases.map(p=>PHASES[p].label).join(', ')}</dd><dt>Days</dt><dd>${I.planets.map(p=>g(p)+' '+p).join(', ')}</dd><dt>Moon signs</dt><dd>${I.signs.map(s=>sg(s)+' '+s).join(', ')}</dd><dt>Candle</dt><dd>${I.candle}</dd><dt>Supplies</dt><dd>${I.supplies.join(', ')}</dd></dl>`;
+  const tone=intentTone(intentSel);
+  $('bestList').innerHTML=bestDates(intentSel).map(r=>`<button class="best-row" data-goto="${isoOf(r.d)}">${moonSVG(r.info.E,r.info.phaseName)}<span><strong>${fmtDay(r.d)}</strong> <span class="dim">· ${inDays(daysUntil(r.d))}</span></span>${pipsFor(r.s,tone)}<span class="why">${esc(r.why.join(' · '))}</span></button>`).join('');
+}
+function renderRefs(){
+  $('phaseRef').innerHTML=Object.entries(PHASES).map(([k,p])=>`<div class="ref-row"><h4 class="${CAT_LOOK[k].cls}">${p.label}</h4><p>${p.power}</p></div>`).join('');
+  $('planetRef').innerHTML=DAY_RULERS.map((p,i)=>`<div class="ref-row"><h4>${DOW_FULL[i]} <span class="dim" style="font-family:var(--f-body)">${g(p)} ${p}</span></h4><p>${PLANETS[p].power}</p><p class="meta">Candle: ${PLANETS[p].color}</p></div>`).join('');
+}
+
+/* ---------- Grimoire ---------- */
+function renderSpellForm(){
+  const sel=$('fIntent');
+  sel.innerHTML=Object.entries(INTENTS).map(([k,I])=>`<option value="${k}">${I.name}</option>`).join('');
+  const sup=$('fSupplies');
+  sup.value=INTENTS[sel.value].supplies.join('\n');sup.dataset.auto='1';
+}
+let pendingDelete=null;
+function renderSpells(){
+  const el=$('spellList');
+  if(!spells.length){el.innerHTML='<div class="empty">Your grimoire is empty. Plan a spell and it will suggest the best days to cast it.</div>';return;}
+  el.innerHTML=spells.map(s=>{
+    const I=INTENTS[s.intent]||INTENTS.love;
+    const planned=s.date?new Date(s.date+'T12:00:00'):null;
+    const pinfo=planned?dayInfo(new Date(planned.getFullYear(),planned.getMonth(),planned.getDate())):null;
+    const pscore=pinfo?score(s.intent,pinfo):null;
+    const sugg=bestDates(s.intent,60,3);
+    const doneN=s.supplies.filter(x=>x.done).length;
+    const pct=s.supplies.length?Math.round(doneN/s.supplies.length*100):0;
+    const tone=intentTone(INTENTS[s.intent]?s.intent:'love');
+    return `<article class="card spell" data-id="${s.id}">
+      <div class="spell-head"><div class="t"><p class="eyebrow sc ${tone==='wane'?'c-wane':'c-wax'}">${I.name}${s.example?'<span class="badge sc">example</span>':''}</p><h3>${esc(s.name)}</h3></div>
+        <button class="btn${pendingDelete===s.id?' danger':''}" data-del="${s.id}">${pendingDelete===s.id?'Confirm delete':'Delete'}</button></div>
+      ${s.notes?`<p>${esc(s.notes)}</p>`:''}
+      <div class="section"><h4 class="sec-title sc">Supplies · ${doneN} of ${s.supplies.length} gathered</h4>
+        <div class="prog" aria-hidden="true"><i style="width:${pct}%"></i></div>
+        <div class="checks">${s.supplies.map((x,i)=>`<label class="check${x.done?' done':''}" for="chk-${s.id}-${i}"><input type="checkbox" id="chk-${s.id}-${i}" data-chk="${s.id}:${i}" ${x.done?'checked':''}><span>${esc(x.t)}</span></label>`).join('')}</div></div>
+      <div class="section"><h4 class="sec-title sc">When to cast</h4>
+        ${planned?`<p>Planned for <button class="linkbtn" data-goto="${s.date}">${fmtLong(planned)}</button><br><span class="dim">${pinfo.phaseName}, Moon in ${pinfo.sign}, day of ${pinfo.ruler}</span> ${pipsFor(pscore.s,tone)}</p>`:'<p class="dim">No date yet. Strongest coming days:</p>'}
+        <div class="suggest">${sugg.map(r=>`<button class="btn" data-plan="${s.id}:${isoOf(r.d)}" title="${esc(r.why.join(' · '))}" aria-label="Plan for ${esc(fmtLong(r.d))}: ${esc(r.why.join(', '))}">${fmtDay(r.d)}</button>`).join('')}
+          ${planned?`<button class="btn" data-plan="${s.id}:">Clear date</button>`:''}</div>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+/* ---------- Location ---------- */
+function renderLoc(){
+  const sel=$('locSel');
+  sel.innerHTML=CITIES.map(c=>`<option ${c[0]===loc.name?'selected':''}>${c[0]}</option>`).join('')+`<option ${CITIES.some(c=>c[0]===loc.name)?'':'selected'}>Custom</option>`;
+  $('latIn').value=loc.lat;$('lonIn').value=loc.lon;
+  // In the Android app: tell the moon widget which hemisphere you are in.
+  try{if(window.AlmanacBridge)AlmanacBridge.setSouth(loc.lat<0);}catch(e){}
+}
+function setLoc(l){loc=l;store.set('wa.loc',loc);cache.clear();renderAll();}
+
+/* ---------- Theme ---------- */
+let themePref=store.get('wa.theme','auto');
+function applyTheme(){
+  if(themePref==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=themePref;
+  for(const r of document.querySelectorAll('input[name="theme"]'))r.checked=r.value===themePref;
+  requestAnimationFrame(()=>{$('themeColor').setAttribute('content',getComputedStyle(document.documentElement).getPropertyValue('--nav').trim()||'#0a0b20');});
+}
+
+/* ---------- Sheets (bottom sheet on phone) ---------- */
+const mqWide=matchMedia('(min-width: 900px)');
+const scrim=$('scrim'),daySheet=$('daySheet'),locSheet=$('locSheet');
+let openEl=null,lastFocus=null;
+function syncSheetA11y(){
+  const wide=mqWide.matches;
+  if(wide){daySheet.removeAttribute('role');daySheet.removeAttribute('aria-modal');daySheet.inert=false;}
+  else{daySheet.setAttribute('role','dialog');daySheet.setAttribute('aria-modal','true');daySheet.inert=openEl!==daySheet;}
+  locSheet.inert=openEl!==locSheet;
+}
+function openSheet(el){
+  if(el===daySheet&&mqWide.matches)return;
+  if(openEl&&openEl!==el)closeSheet(true);
+  lastFocus=document.activeElement;
+  el.style.transform='';
+  el.classList.add('open');openEl=el;
+  scrim.classList.add('on');document.documentElement.classList.add('locked');
+  syncSheetA11y();
+  const body=el.querySelector('.sheet-body');if(body)body.scrollTop=0;
+  setTimeout(()=>el.focus({preventScroll:true}),30);
+}
+function closeSheet(silent){
+  const el=openEl;if(!el)return;
+  el.classList.remove('open');el.style.transform='';
+  openEl=null;scrim.classList.remove('on');document.documentElement.classList.remove('locked');
+  syncSheetA11y();
+  if(!silent&&lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true});
+}
+function enableDrag(el){
+  let y0=null,t0=0,dy=0,pid=null;
+  el.addEventListener('pointerdown',e=>{
+    if(!el.classList.contains('open')||!e.target.closest('.sheet-grab')||e.target.closest('button'))return;
+    y0=e.clientY;t0=performance.now();dy=0;pid=e.pointerId;
+    try{el.setPointerCapture(pid);}catch(_){}
+    el.style.transition='none';
+  });
+  el.addEventListener('pointermove',e=>{
+    if(y0===null||e.pointerId!==pid)return;
+    dy=Math.max(0,e.clientY-y0);
+    el.style.transform=dy?`translateY(${dy}px)`:'';
+  });
+  const end=()=>{
+    if(y0===null)return;
+    const v=dy/Math.max(1,performance.now()-t0);
+    y0=null;el.style.transition='';
+    if(dy>110||(v>0.55&&dy>30))closeSheet();else el.style.transform='';
+  };
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+}
+enableDrag(daySheet);enableDrag(locSheet);
+scrim.addEventListener('click',()=>closeSheet());
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openEl)closeSheet();});
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeSheet();});
+mqWide.addEventListener('change',()=>{if(openEl===daySheet)closeSheet(true);syncSheetA11y();});
+
+/* ---------- Wiring ---------- */
+const VIEWS=['tonight','calendar','timing','grimoire'];
+function renderAll(){renderTonight();renderDow();renderCalendar();renderDay();renderTiming();renderRefs();renderSpells();renderLoc();}
+function show(view,keepScroll){
+  if(!VIEWS.includes(view))view='tonight';
+  for(const v of VIEWS){$('view-'+v).hidden=v!==view;}
+  for(const a of document.querySelectorAll('.tab')){if(a.dataset.view===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
+  if(view!=='calendar'&&openEl===daySheet)closeSheet(true);
+  if(!keepScroll)window.scrollTo(0,0);
+}
+function openDay(d){
+  selected=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  viewMonth=new Date(selected.getFullYear(),selected.getMonth(),1);
+  renderCalendar();renderDay();
+  if(location.hash!=='#calendar'){history.pushState(null,'','#calendar');}
+  show('calendar');
+  openSheet(daySheet);
+}
+function goto(iso){const [y,m,d]=iso.split('-').map(Number);openDay(new Date(y,m-1,d));}
+
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+window.addEventListener('popstate',()=>show(location.hash.slice(1)));
+$('tnMoon').addEventListener('click',()=>openDay(today));
+$('tnRead').addEventListener('click',()=>openDay(today));
+$('locBtn').addEventListener('click',()=>openSheet(locSheet));
+$('grid').addEventListener('click',e=>{
+  const c=e.target.closest('[data-date]');if(!c)return;
+  const [y,m,d]=c.dataset.date.split('-').map(Number);
+  selected=new Date(y,m-1,d);
+  if(selected.getMonth()!==viewMonth.getMonth())viewMonth=new Date(y,m-1,1);
+  renderCalendar();renderDay();openSheet(daySheet);
+});
+$('prevM').onclick=()=>{viewMonth=new Date(viewMonth.getFullYear(),viewMonth.getMonth()-1,1);renderCalendar();};
+$('nextM').onclick=()=>{viewMonth=new Date(viewMonth.getFullYear(),viewMonth.getMonth()+1,1);renderCalendar();};
+$('todayBtn').onclick=()=>{selected=new Date(today);viewMonth=new Date(today.getFullYear(),today.getMonth(),1);renderCalendar();renderDay();};
+$('intentBtns').addEventListener('click',e=>{const b=e.target.closest('[data-intent]');if(b){intentSel=b.dataset.intent;renderTiming();$('intentBtns').querySelector(`[data-intent="${intentSel}"]`).focus({preventScroll:true});}});
+$('bestList').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b)goto(b.dataset.goto);});
+$('dayPanel').addEventListener('toggle',e=>{
+  const det=e.target.closest&&e.target.closest('details.hours-box');if(!det||!det.open)return;
+  const box=det.querySelector('.hours-scroll'),row=det.querySelector('tr.now');
+  if(box&&row)box.scrollTop=Math.max(0,row.offsetTop-box.clientHeight/3);
+},true);
+$('fIntent').addEventListener('change',e=>{const sup=$('fSupplies');if(sup.dataset.auto==='1'||!sup.value.trim()){sup.value=INTENTS[e.target.value].supplies.join('\n');sup.dataset.auto='1';}});
+$('fSupplies').addEventListener('input',e=>{e.target.dataset.auto='0';});
+$('spellForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('fName').value.trim();if(!name)return;
+  spells.unshift({id:'s'+Date.now(),name,intent:$('fIntent').value,notes:$('fNotes').value.trim(),
+    supplies:$('fSupplies').value.split('\n').map(t=>t.trim()).filter(Boolean).map(t=>({t,done:false})),date:$('fDate').value});
+  saveSpells();e.target.reset();renderSpellForm();renderSpells();renderCalendar();renderDay();
+  if(!mqWide.matches)$('planBox').open=false;
+  const first=$('spellList').querySelector('.spell');if(first)first.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+});
+$('spellList').addEventListener('click',e=>{
+  const del=e.target.closest('[data-del]'),plan=e.target.closest('[data-plan]'),go=e.target.closest('[data-goto]');
+  if(go){goto(go.dataset.goto);return;}
+  if(del){const id=del.dataset.del;if(pendingDelete===id){spells=spells.filter(s=>s.id!==id);pendingDelete=null;saveSpells();renderCalendar();renderDay();renderSpells();}else{pendingDelete=id;renderSpells();const b=$('spellList').querySelector(`[data-del="${id}"]`);if(b)b.focus({preventScroll:true});}}
+  if(plan){const [id,iso]=plan.dataset.plan.split(':');const s=spells.find(s=>s.id===id);if(s){s.date=iso;saveSpells();renderSpells();renderCalendar();renderDay();}}
+});
+$('spellList').addEventListener('change',e=>{
+  const c=e.target.closest('[data-chk]');if(!c)return;const [id,i]=c.dataset.chk.split(':');const s=spells.find(s=>s.id===id);
+  if(s){s.supplies[+i].done=c.checked;saveSpells();const fid=c.id;renderSpells();const f=$(fid);if(f)f.focus({preventScroll:true});}
+});
+$('locSel').addEventListener('change',e=>{const c=CITIES.find(c=>c[0]===e.target.value);if(c)setLoc({name:c[0],lat:c[1],lon:c[2]});});
+for(const id of ['latIn','lonIn'])$(id).addEventListener('change',()=>{
+  const lat=parseFloat($('latIn').value.replace(',','.')),lon=parseFloat($('lonIn').value.replace(',','.'));
+  if(isFinite(lat)&&isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180)setLoc({name:'Custom',lat,lon});else renderLoc();
+});
+for(const r of document.querySelectorAll('input[name="theme"]'))r.addEventListener('change',()=>{themePref=r.value;store.set('wa.theme',themePref);applyTheme();});
+matchMedia('(prefers-color-scheme: light)').addEventListener('change',applyTheme);
+// A new day while the app sat open on the home screen: start fresh.
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&new Date().toDateString()!==today.toDateString())location.reload();});
+
+/* ---------- Works offline once installed (sw.js caches the app, fonts and icons) ---------- */
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+}
+
+try{if(window.AlmanacBridge&&AlmanacBridge.canPinWidget()){$('pinWidget').hidden=false;$('pinWidget').addEventListener('click',()=>{AlmanacBridge.pinWidget();closeSheet();});}}catch(e){}
+applyTheme();
+renderSpellForm();renderAll();
+$('planBox').open=mqWide.matches||!spells.length;
+show(location.hash.slice(1),true);
+syncSheetA11y();
+setInterval(renderTonight,60000);
+</script>
+</body>
+</html>
